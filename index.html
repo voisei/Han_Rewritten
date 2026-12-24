@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>후한 13주 형세도 · Han Rewritten</title>
-<meta name="description" content="서기 189년 음력 7월, 후한 13주의 형세. 지역에 마우스를 올리면 정세가, 누르면 그곳 인물들의 대화가 나옵니다.">
+<meta name="description" content="서기 189년 음력 7월, 후한 13주의 형세. 지역에 마우스를 올리면 정세가 나오고, 누를 때마다 그곳 인물들의 대사가 하나씩 나옵니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Yuji+Boku&display=swap" rel="stylesheet">
@@ -83,21 +83,36 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
 .chip[aria-pressed="true"] span{color:#d9cfbb}
 
 /* 설명과 대화 */
-.panel{background:var(--card);border:1px solid var(--line);padding:26px 24px 28px;scroll-margin-top:12px}
+.panel{position:relative;background:var(--card);border:1px solid var(--line);padding:26px 24px 28px;scroll-margin-top:12px}
 @media (min-width:980px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
 .panel .empty h2{margin:0 0 6px;font-family:var(--brush);font-weight:400;font-size:38px;line-height:1.1}
 .panel .empty p{margin:0;color:var(--soft)}
-.title{display:flex;align-items:flex-end;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.close{position:absolute;top:14px;right:14px;font:700 14px/1 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px 9px 11px;cursor:pointer}
+.close::before{content:"\2715";margin-right:7px;font-size:12px}
+.close:hover{border-color:var(--ink)}
+.title{display:flex;align-items:flex-end;gap:14px;padding:0 84px 14px 0;border-bottom:1px solid var(--line)}
 .title .han{font-family:var(--hanja);font-size:64px;line-height:1}
 .title h2{margin:0 0 4px;font-family:var(--brush);font-weight:400;font-size:44px;line-height:1}
 .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 8px;font-size:15px;color:var(--soft)}
 .facts b{color:var(--seal);margin-right:6px}
-.info{margin:0 0 22px}
-.scene{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line)}
-.scene h3{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:15px;font-weight:700;color:var(--soft);letter-spacing:.04em}
-.scene h3::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--seal)}
-.line{margin:0 0 10px;padding-left:1.1em;text-indent:-1.1em}
+.info{margin:0 0 20px}
+.talk{min-height:132px;padding:18px 18px 12px;background:#fffdf6;border:1px solid var(--line);border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.talk:hover{border-color:#b9a985}
+.talk .place{display:flex;align-items:center;gap:9px;margin:18px 0 12px;padding-top:16px;border-top:1px dashed var(--line);font-size:15px;font-weight:700;color:var(--soft);letter-spacing:.04em}
+.talk .place:first-child{margin-top:0;padding-top:0;border-top:0}
+.talk .place::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--seal)}
+.line{margin:0 0 10px;padding-left:1.1em;text-indent:-1.1em;animation:line-in .28s ease-out}
 .line b{color:var(--seal)}
+@keyframes line-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.talk::after{content:"\25BC  눌러서 계속";display:block;margin-top:4px;font-size:13px;color:var(--soft);animation:wait 1.3s ease-in-out infinite}
+@keyframes wait{50%{opacity:.25}}
+.talk.done{cursor:default}
+.talk.done:hover{border-color:var(--line)}
+.talk.done::after{content:"대화 끝";animation:none;text-align:center;letter-spacing:.3em}
+.bar{display:flex;align-items:center;gap:14px;margin-top:14px}
+.next{font:700 16px/1 var(--body);color:var(--card);background:var(--ink);border:0;border-radius:10px;padding:14px 22px;cursor:pointer}
+.next:active{transform:translateY(1px)}
+.count{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
 .foot{margin:26px 0 0;color:var(--soft);font-size:14px}
 </style>
 </head>
@@ -110,7 +125,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
     <h1>후한 13주 형세도</h1>
     <p class="when"><b>189년 음력 7월</b> · 하진이 지방 군벌을 부르기 직전</p>
   </div>
-  <p class="how"><span class="can-hover">지역에 마우스를 올리면 정세가, 누르면 그곳 인물들의 대화가 나옵니다.</span><span class="no-hover">지역을 누르면 그 땅의 정세와 인물들의 대화가 나옵니다.</span></p>
+  <p class="how"><span class="can-hover">지역에 마우스를 올리면 정세가 나오고, 누를 때마다 그곳 인물들의 대사가 하나씩 나옵니다.</span><span class="no-hover">지역을 누르면 정세가 나오고, 누를 때마다 인물들의 대사가 하나씩 나옵니다.</span></p>
 </header>
 
 <div class="board">
@@ -130,7 +145,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
   <section class="panel" id="panel" aria-live="polite">
     <div class="empty">
       <h2>지역을 골라 보세요</h2>
-      <p>지도의 주(州)나 아래 이름표를 누르면 그 땅의 사정과, 지금 그곳에서 오가는 이야기를 볼 수 있습니다.</p>
+      <p>지도의 주(州)나 아래 이름표를 누르면 그 땅의 사정이 나오고, 누를 때마다 그곳에서 오가는 이야기가 한 줄씩 이어집니다.</p>
     </div>
   </section>
 </div>
@@ -551,15 +566,20 @@ const DATA = {
 
 const fig = document.getElementById('map'), tip = document.getElementById('tip'), panel = document.getElementById('panel');
 const hits = [...document.querySelectorAll('.hit')], chips = [...document.querySelectorAll('.chip')];
+const emptyState = panel.querySelector('.empty').cloneNode(true);
+const narrow = window.matchMedia('(max-width: 979px)');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let current = null;
+
+/* 지금 열린 지역과 대화 진행 상태 */
+let current = null, script = [], pos = 0, talk = null, nextBtn = null, count = null;
 
 /* 쪽지: 마우스가 올라간 지역의 정세 */
 function fillTip(id) {
   const d = DATA[id];
   tip.replaceChildren();
   const h = el('h3', '', d.name); h.append(el('span', '', d.hanja));
-  tip.append(h, el('p', 'meta', '치소 ' + d.seat + ' · ' + d.units), el('p', '', d.info), el('p', 'go', '누르면 이곳의 대화를 봅니다'));
+  tip.append(h, el('p', 'meta', '치소 ' + d.seat + ' · ' + d.units), el('p', '', d.info),
+             el('p', 'go', current === id ? '누르면 다음 대사가 나옵니다' : '누르면 이곳의 대화가 시작됩니다'));
 }
 function placeTip(cx, cy) {
   const r = fig.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -570,28 +590,64 @@ function placeTip(cx, cy) {
 }
 function hideTip() { tip.classList.remove('show'); }
 
-/* 설명 칸: 누른 지역의 정보와 대화 */
-function select(id, fromUser) {
+/* 지역을 열면 정보와 첫 대사가 나온다 */
+function open(id, fromUser) {
   if (!DATA[id]) return;
-  current = id;
+  current = id; pos = 0;
   const d = DATA[id];
+  script = [];
+  for (const sc of d.scenes) sc.lines.forEach(([who, text], i) => script.push({ place: i === 0 ? sc.place : null, who, text }));
   hits.forEach(p => p.classList.toggle('on', p.dataset.id === id));
   chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === id)));
-  panel.replaceChildren();
+
+  const close = el('button', 'close', '닫기'); close.type = 'button'; close.addEventListener('click', closePanel);
   const title = el('div', 'title'); title.append(el('span', 'han', d.hanja), el('h2', '', d.name));
   const facts = el('p', 'facts');
   for (const [k, v] of [['치소', d.seat], ['관할', d.units]]) { const s = el('span'); s.append(el('b', '', k), v); facts.append(s); }
-  panel.append(title, facts, el('p', 'info', d.info));
-  for (const sc of d.scenes) {
-    const box = el('div', 'scene'); box.append(el('h3', '', sc.place));
-    for (const [who, text] of sc.lines) { const p = el('p', 'line'); p.append(el('b', '', who), ': ' + text); box.append(p); }
-    panel.append(box);
-  }
+  talk = el('div', 'talk'); talk.addEventListener('click', () => advance());
+  nextBtn = el('button', 'next'); nextBtn.type = 'button';
+  nextBtn.addEventListener('click', () => { if (pos >= script.length) { talk.replaceChildren(); pos = 0; } advance(); });
+  count = el('span', 'count');
+  const bar = el('div', 'bar'); bar.append(nextBtn, count);
+  panel.replaceChildren(close, title, facts, el('p', 'info', d.info), talk, bar);
   panel.scrollTop = 0;
+  advance(true);
   if (fromUser) {
     try { history.replaceState(null, '', '#' + id); } catch (e) {}
-    if (window.matchMedia('(max-width: 979px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (narrow.matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+}
+
+/* 누를 때마다 대사가 한 줄씩 이어진다 */
+function advance(first) {
+  if (!current || pos >= script.length) return;
+  const s = script[pos++];
+  if (s.place) talk.append(el('h3', 'place', s.place));
+  const p = el('p', 'line'); p.append(el('b', '', s.who), ': ' + s.text);
+  talk.append(p);
+  const done = pos >= script.length;
+  talk.classList.toggle('done', done);
+  nextBtn.textContent = done ? '처음부터 다시 보기' : '다음 대사';
+  count.textContent = pos + ' / ' + script.length;
+  if (!first) (done ? nextBtn : p).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closePanel() {
+  current = null; script = []; pos = 0; talk = nextBtn = count = null;
+  hits.forEach(p => p.classList.remove('on'));
+  chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+  panel.replaceChildren(emptyState.cloneNode(true));
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (narrow.matches) fig.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* 같은 지역을 다시 누르면 다음 대사, 다른 지역을 누르면 그곳을 연다 */
+function press(id) {
+  hideTip();
+  if (current === id) {
+    advance();
+    if (narrow.matches) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else open(id, true);
 }
 
 for (const p of hits) {
@@ -601,18 +657,20 @@ for (const p of hits) {
   p.addEventListener('pointerleave', hideTip);
   p.addEventListener('focus', () => { if (!p.matches(':focus-visible')) return; fillTip(id); tip.classList.add('show'); const b = p.getBoundingClientRect(); placeTip(b.left + b.width / 2, b.top + b.height / 2); });
   p.addEventListener('blur', hideTip);
-  p.addEventListener('click', () => { hideTip(); select(id, true); });
-  p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hideTip(); select(id, true); } });
+  p.addEventListener('click', () => press(id));
+  p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(id); } });
 }
 for (const c of chips) {
   const id = c.dataset.id, path = document.getElementById('p-' + id);
   c.setAttribute('aria-pressed', 'false');
-  c.addEventListener('click', () => select(id, true));
+  c.addEventListener('click', () => press(id));
   c.addEventListener('pointerenter', () => path.classList.add('hover'));
   c.addEventListener('pointerleave', () => path.classList.remove('hover'));
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) closePanel(); });
+
 const start = decodeURIComponent(location.hash.slice(1));
-if (DATA[start]) select(start, false);
+if (DATA[start]) open(start, false);
 </script>
 </body>
 </html>
