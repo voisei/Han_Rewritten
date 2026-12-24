@@ -87,8 +87,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
 /* 설명과 대화 */
 .panel{position:relative;background:var(--card);border:1px solid var(--line);padding:26px 24px 28px;scroll-margin-top:12px}
 @media (min-width:980px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
-.panel .empty h2{margin:0 0 6px;font-family:var(--brush);font-weight:400;font-size:38px;line-height:1.1}
-.panel .empty p{margin:0;color:var(--soft)}
+.panel[hidden]{display:none}
 .close{position:absolute;top:14px;right:14px;font:700 14px/1 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px 9px 11px;cursor:pointer}
 .close::before{content:"\2715";margin-right:7px;font-size:12px}
 .close:hover{border-color:var(--ink)}
@@ -150,12 +149,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
     <nav class="chips" id="chips" aria-label="지역 고르기"><button type="button" class="chip" data-id="sarye">사례<span>司隸</span></button><button type="button" class="chip" data-id="yeju">예주<span>豫州</span></button><button type="button" class="chip" data-id="yeonju">연주<span>兗州</span></button><button type="button" class="chip" data-id="seoju">서주<span>徐州</span></button><button type="button" class="chip" data-id="cheongju">청주<span>靑州</span></button><button type="button" class="chip" data-id="giju">기주<span>冀州</span></button><button type="button" class="chip" data-id="yuju">유주<span>幽州</span></button><button type="button" class="chip" data-id="byeongju">병주<span>幷州</span></button><button type="button" class="chip" data-id="ryangju">양주<span>涼州</span></button><button type="button" class="chip" data-id="ikju">익주<span>益州</span></button><button type="button" class="chip" data-id="hyeongju">형주<span>荊州</span></button><button type="button" class="chip" data-id="yangju">양주<span>揚州</span></button><button type="button" class="chip" data-id="gyoji">교지<span>交趾</span></button></nav>
   </div>
 
-  <section class="panel" id="panel" aria-live="polite">
-    <div class="empty">
-      <h2>지역을 골라 보세요</h2>
-      <p>지도의 주(州)나 아래 이름표를 누르면 그 땅의 사정이 나오고, 누를 때마다 그곳에서 오가는 이야기가 한 줄씩 이어집니다.</p>
-    </div>
-  </section>
+  <section class="panel" id="panel" aria-live="polite" hidden></section>
 </div>
 
 <p class="foot">주 경계는 군국 치소 위치를 바탕으로 개략적으로 그렸습니다. 대화는 정사의 기록을 바탕으로 꾸민 창작입니다. 별미와 TMI는 사서와 옛 기록에 전하는 이야기이며, 189년 뒤의 일화도 섞여 있습니다.</p>
@@ -771,7 +765,6 @@ const DATA = {
 
 const fig = document.getElementById('map'), tip = document.getElementById('tip'), panel = document.getElementById('panel');
 const hits = [...document.querySelectorAll('.hit')], chips = [...document.querySelectorAll('.chip')];
-const emptyState = panel.querySelector('.empty').cloneNode(true);
 const narrow = window.matchMedia('(max-width: 979px)');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -821,6 +814,7 @@ function open(id, fromUser) {
   for (const [k, v] of d.items) dl.append(el('dt', '', k), el('dd', '', v));
   for (const t of d.tmi) dl.append(el('dt', 'tmi', 'TMI'), el('dd', '', t));
   panel.replaceChildren(close, title, facts, el('p', 'info', d.info), talk, bar, more);
+  panel.hidden = false;
   panel.scrollTop = 0;
   advance(true);
   if (fromUser) {
@@ -838,7 +832,7 @@ function advance(first) {
   talk.append(p);
   const done = pos >= script.length;
   talk.classList.toggle('done', done);
-  nextBtn.textContent = done ? '처음부터 다시 보기' : '다음 대사';
+  nextBtn.textContent = done ? '처음부터 다시 보기' : '다음';
   count.textContent = pos + ' / ' + script.length;
   if (!first) (done ? nextBtn : p).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -847,7 +841,7 @@ function closePanel() {
   current = null; script = []; pos = 0; talk = nextBtn = count = null;
   hits.forEach(p => p.classList.remove('on'));
   chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
-  panel.replaceChildren(emptyState.cloneNode(true));
+  panel.replaceChildren(); panel.hidden = true;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   if (narrow.matches) fig.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
